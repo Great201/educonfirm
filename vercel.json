@@ -1,0 +1,9 @@
+{
+    "build": {
+      "env": {
+        "PRISMA_SKIP_POSTINSTALL_GENERATE": "false"
+      }
+    },
+    "installCommand": "pnpm approve-builds @prisma/client prisma && pnpm install"
+  }
+  
