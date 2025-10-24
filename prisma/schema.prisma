@@ -1,0 +1,244 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  ADMIN
+}
+
+enum VerificationStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum DiscrepancyType {
+  NAME_MISMATCH
+  DATE_OF_BIRTH_MISMATCH
+  GENDER_MISMATCH
+  STATE_OF_ORIGIN_MISMATCH
+  OTHER
+}
+
+model School {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  code        String   @unique
+  apiUrl      String?
+  apiKey      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  departments Department[]
+  users       User[]
+  verificationRequests VerificationRequest[]
+
+  @@map("schools")
+}
+
+model Department {
+  id        String   @id @default(cuid())
+  name      String
+  code      String
+  schoolId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  users  User[]
+
+  @@unique([code, schoolId])
+  @@map("departments")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  matricNumber String? @unique
+  password    String?
+  role        UserRole @default(STUDENT)
+  isActive    Boolean  @default(true)
+  schoolId    String?
+  departmentId String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  school School? @relation(fields: [schoolId], references: [id], onDelete: SetNull)
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  studentProfile StudentProfile?
+  verificationRequests VerificationRequest[]
+  auditLogs AuditLog[]
+
+  @@map("users")
+}
+
+model StudentProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  firstName String
+  lastName  String
+  middleName String?
+  dateOfBirth DateTime
+  gender    String
+  stateOfOrigin String
+  phoneNumber String?
+  
+  // School data
+  schoolFirstName   String
+  schoolLastName    String
+  schoolMiddleName  String?
+  schoolDateOfBirth DateTime
+  schoolGender      String
+  schoolStateOfOrigin String
+  
+  // NIN data
+  ninFirstName      String?
+  ninLastName       String?
+  ninMiddleName     String?
+  ninDateOfBirth    DateTime?
+  ninGender         String?
+  ninStateOfOrigin  String?
+  ninNumber         String?
+  
+  // WAEC data
+  waecFirstName     String?
+  waecLastName      String?
+  waecMiddleName    String?
+  waecDateOfBirth   DateTime?
+  waecGender        String?
+  waecStateOfOrigin String?
+  waecNumber        String?
+  
+  // NIMC data
+  nimcFirstName     String?
+  nimcLastName      String?
+  nimcMiddleName    String?
+  nimcDateOfBirth   DateTime?
+  nimcGender        String?
+  nimcStateOfOrigin String?
+  nimcNumber        String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nameDiscrepancies NameDiscrepancy[]
+
+  @@map("student_profiles")
+}
+
+model VerificationRequest {
+  id              String             @id @default(cuid())
+  userId          String
+  schoolId        String
+  status          VerificationStatus @default(PENDING)
+  requestType     String             // "NYSC_VERIFICATION"
+  description     String?
+  amount          Int                // Amount in kobo
+  paymentStatus   PaymentStatus      @default(PENDING)
+  paymentReference String?
+  paymentDate     DateTime?
+  completedAt     DateTime?
+  rejectedAt      DateTime?
+  rejectionReason String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school School @relation(fields: [schoolId], references: [id])
+  payment Payment?
+  nameDiscrepancies NameDiscrepancy[]
+  auditLogs AuditLog[]
+
+  @@map("verification_requests")
+}
+
+model Payment {
+  id                    String        @id @default(cuid())
+  verificationRequestId String        @unique
+  amount                Int           // Amount in kobo
+  currency              String        @default("NGN")
+  status                PaymentStatus @default(PENDING)
+  paymentReference      String        @unique
+  interswitchTxnRef     String?
+  interswitchPayRef     String?
+  interswitchAmount     Int?
+  interswitchResponseCode String?
+  interswitchResponseDescription String?
+  processedAt           DateTime?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  verificationRequest VerificationRequest @relation(fields: [verificationRequestId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+model NameDiscrepancy {
+  id                    String           @id @default(cuid())
+  studentProfileId      String
+  verificationRequestId String?
+  type                  DiscrepancyType
+  field                 String           // e.g., "firstName", "dateOfBirth"
+  schoolValue           String
+  otherValue            String
+  otherSource           String           // e.g., "NIN", "WAEC", "NIMC"
+  isResolved            Boolean          @default(false)
+  resolvedAt            DateTime?
+  resolutionNotes       String?
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  studentProfile     StudentProfile     @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  verificationRequest VerificationRequest? @relation(fields: [verificationRequestId], references: [id], onDelete: SetNull)
+
+  @@map("name_discrepancies")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String   // e.g., "LOGIN", "VERIFICATION_REQUEST", "PAYMENT_COMPLETED"
+  entity    String   // e.g., "User", "VerificationRequest"
+  entityId  String?
+  details   Json?    // Additional details about the action
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user                User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  verificationRequest VerificationRequest? @relation(fields: [entityId], references: [id], onDelete: SetNull)
+
+  @@map("audit_logs")
+}
+
+model SystemConfig {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("system_config")
+}
+
+
+

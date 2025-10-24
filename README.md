@@ -1,36 +1,209 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EduConfirm - NYSC Verification Platform
 
-## Getting Started
+A comprehensive platform that helps students verify and reconcile their personal details across school records, NIN, WAEC, and other national ID systems before NYSC registration.
 
-First, run the development server:
+## 🚀 Features
+
+### Student Portal
+- **Landing Page**: Modern, responsive homepage with service overview
+- **Authentication**: Secure login with school credentials (matric number + password)
+- **Dashboard**: Overview of verification status, discrepancies, and recent requests
+- **Profile Management**: View and update personal details across all platforms
+- **Verification Flow**: Detect discrepancies and initiate verification requests
+- **Payment Integration**: Secure payment processing with Interswitch
+
+### Admin Portal
+- **Dashboard**: Comprehensive overview with statistics and analytics
+- **Student Management**: View and manage student accounts
+- **Verification Queue**: Process and track verification requests
+- **Analytics**: Detailed reports on discrepancies and revenue
+
+### Technical Features
+- **Database**: PostgreSQL with Prisma ORM
+- **Authentication**: NextAuth.js with role-based access control
+- **API Integrations**: Mock school and NIN API endpoints
+- **Payment Gateway**: Interswitch Web Checkout integration
+- **Responsive Design**: Mobile-first UI with Tailwind CSS
+
+## 🛠️ Tech Stack
+
+- **Frontend**: Next.js 16, React 19, TypeScript
+- **Styling**: Tailwind CSS
+- **Database**: PostgreSQL (Neon)
+- **ORM**: Prisma
+- **Authentication**: NextAuth.js
+- **State Management**: TanStack Query
+- **Payment**: Interswitch Web Checkout
+- **Deployment**: Vercel (recommended)
+
+## 📋 Prerequisites
+
+- Node.js 18+ 
+- pnpm (recommended) or npm
+- PostgreSQL database (Neon recommended)
+
+## 🚀 Quick Start
+
+### 1. Clone and Install
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <repository-url>
+cd educonfirm
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Environment Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create a `.env.local` file in the root directory:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+# Database
+DATABASE_URL="your-postgresql-connection-string"
 
-## Learn More
+# NextAuth
+NEXTAUTH_SECRET="your-nextauth-secret"
+NEXTAUTH_URL="http://localhost:3000"
 
-To learn more about Next.js, take a look at the following resources:
+# Interswitch (Optional - for production)
+NEXT_PUBLIC_INTERSWITCH_MERCHANT_CODE="your-merchant-code"
+NEXT_PUBLIC_INTERSWITCH_PAY_ITEM_ID="your-pay-item-id"
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 3. Database Setup
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+# Generate Prisma client
+pnpm db:generate
 
-## Deploy on Vercel
+# Push schema to database
+pnpm db:push
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# Seed with sample data
+pnpm db:seed
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 4. Start Development Server
+
+```bash
+pnpm dev
+```
+
+Visit `http://localhost:3000` to see the application.
+
+## 🔑 Test Credentials
+
+The seeded database includes test accounts:
+
+### Admin
+- **Email**: admin@educonfirm.com
+- **Password**: admin123
+
+### Students
+- **Matric Number**: 180401001
+- **Password**: student123
+
+- **Matric Number**: 180401002  
+- **Password**: student123
+
+## 📁 Project Structure
+
+```
+educonfirm/
+├── app/                    # Next.js app directory
+│   ├── admin/             # Admin portal pages
+│   ├── api/               # API routes
+│   ├── student/           # Student portal pages
+│   ├── login/             # Authentication pages
+│   └── providers/         # React providers
+├── lib/                   # Utility libraries
+│   ├── auth.ts           # NextAuth configuration
+│   └── prisma.ts         # Prisma client
+├── prisma/               # Database schema and migrations
+│   ├── schema.prisma     # Database schema
+│   └── seed.ts          # Database seeding
+├── types/                # TypeScript type definitions
+└── public/               # Static assets
+```
+
+## 🔧 Available Scripts
+
+- `pnpm dev` - Start development server
+- `pnpm build` - Build for production
+- `pnpm start` - Start production server
+- `pnpm db:generate` - Generate Prisma client
+- `pnpm db:push` - Push schema to database
+- `pnpm db:seed` - Seed database with sample data
+- `pnpm db:studio` - Open Prisma Studio
+
+## 🎯 Key Features Implemented
+
+### ✅ Completed
+- [x] Database schema with all required models
+- [x] NextAuth.js authentication with role-based access
+- [x] Student portal (dashboard, profile, verification)
+- [x] Admin dashboard with analytics
+- [x] Interswitch payment integration
+- [x] Mock API integrations (school, NIN)
+- [x] Responsive UI with Tailwind CSS
+- [x] Database seeding with test data
+
+### 🔄 In Progress
+- [ ] Email notification system
+- [ ] Advanced analytics and reporting
+- [ ] Real API integrations
+- [ ] Performance optimizations
+
+## 🚀 Deployment
+
+### Vercel (Recommended)
+
+1. Push code to GitHub
+2. Connect repository to Vercel
+3. Add environment variables in Vercel dashboard
+4. Deploy
+
+### Environment Variables for Production
+
+```env
+DATABASE_URL="your-production-database-url"
+NEXTAUTH_SECRET="your-production-secret"
+NEXTAUTH_URL="https://your-domain.com"
+NEXT_PUBLIC_INTERSWITCH_MERCHANT_CODE="your-live-merchant-code"
+NEXT_PUBLIC_INTERSWITCH_PAY_ITEM_ID="your-live-pay-item-id"
+```
+
+## 🔒 Security Features
+
+- Role-based access control
+- Secure password hashing with bcrypt
+- CSRF protection with NextAuth
+- Input validation and sanitization
+- Secure payment processing
+
+## 📊 Scalability Considerations
+
+- Database indexing on frequently queried fields
+- Pagination for large datasets
+- Optimized Prisma queries
+- CDN for static assets
+- Connection pooling
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+## 🆘 Support
+
+For support, email support@educonfirm.com or create an issue in the repository.
+
+---
+
+Built with ❤️ for Nigerian students preparing for NYSC service.
